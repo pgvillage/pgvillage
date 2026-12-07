@@ -97,7 +97,7 @@ jobs:
         os: [ubuntu, el]
     env:
       # renovate: datasource=github-releases depName=lima-vm/lima
-      LIMA_VERSION: v2.3.0
+      LIMA_VERSION: v2.3.1
       E2E_LOGDIR: ${{ github.workspace }}/e2e-logs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
