@@ -57,8 +57,10 @@ List of values containing group names as keys:
 - `linux_users`
 
 !!! warning
-    `linux_packages` is derived from internal variables (`_linux_packages`) in the linux role.
-    When overriding it, make sure the resulting dictionary contains all packages (including the PostgreSQL packages) under the new group names.
+    The linux role builds `linux_packages` from its package lists for the package manager of the host, plus the
+    PostgreSQL packages of every version in `linux_pg_versions`. When overriding it, start from the value the role
+    computes for your hosts (e.g. `ansible <host> -m ansible.builtin.debug -a var=linux_packages`) and rename the group
+    keys, so the result keeps all packages, including the PostgreSQL packages.
 
 ### Step 3: Move group specific inventory config
 

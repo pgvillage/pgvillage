@@ -69,7 +69,7 @@ If issues arise, the database can be manually reduced using **compact** and **de
     Tasks: 10 (limit: 49457)
     Memory: 344.0 MB
     CGroup: /system.slice/etcd.service
-    └─2142547 /usr/local/bin/etcd
+    └─2142547 /usr/bin/etcd
 
     Oct 10 10:07:16 gurus-pgsdb-server1 bash[2142547]: {"level":"warn","ts":"2022-07-26T11:07:49.311+0200","caller":"clientv3/retry_interceptor.go:62","msg":"retrying of unary invoker failed","target":"endpoint://client-02e576d1-d16f-4610-8fee-0586f7dbe4c1/127.0.0.1:2379","attempt":0,"error":"rpc error: code = ResourceExhausted desc = etcdserver: mvcc: database space exceeded"}
     ```
