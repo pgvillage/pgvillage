@@ -34,7 +34,9 @@ Prepare these before the first deploy:
 - [ ] **Interface**: with more than one network interface, choose the one to use, see
       [More than one network interface](../index.md#more-than-one-network-interface).
 - [ ] **VIP** (optional): a free address in the network of the router hosts, see [Router](../index.md#router). keepalived
-      uses multicast VRRP, so your network must pass it between the router hosts.
+      uses multicast VRRP, so your network must pass it between the router hosts. If it doesn't (common in clouds and
+      some virtual networks), set `keepalived_unicast_peers` to the addresses of the router hosts to send VRRP as
+      unicast.
 - [ ] **Certificates** (optional): chainsmith creates a CA and the certificates. To use certificates signed by your own
       CA, see [Bring your own - Server Certificates](certificates/byo-server-certs.md) and
       [Bring your own - Client Certificates](certificates/byo-client-certs.md).

@@ -27,8 +27,8 @@ On the PostgreSQL router setup, the following components are required for HAProx
       located in `environments/{ENV}/group_vars/all/generic.yml`
 - HAProxy depends on a properly working [PgRoute66](pgroute66.md)
 - The integration between HAProxy and [PgRoute66](pgroute66.md) depends on the following scripts:
-  - `/usr/local/bin/checkpgprimary.sh` (Ansible managed)
-  - `/usr/local/bin/checkpgstandby.sh` (Ansible managed)
+  - `/opt/pgroute66/checkpgprimary.sh` (Ansible managed, `pgroute66_scriptdir`)
+  - `/opt/pgroute66/checkpgstandby.sh` (Ansible managed, `pgroute66_scriptdir`)
 
 ## Troubleshooting
 

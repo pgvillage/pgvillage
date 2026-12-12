@@ -35,7 +35,8 @@ Stolon is an open-source project maintained by the community.
 For a stolon, the following components are needed:
 
 - **Stolon binaries**  
-  Installed in `/usr/local/bin/` via the RPM:
+  Installed in `/usr/bin/` by the stolon package (`stolon_bin_path`; deployments from before PgVillage v2.0.1 may still
+  have them in `/usr/local/bin/`):
 
 - `stolonctl` – CLI management tool
 - `stolon-keeper` – PostgreSQL manager
@@ -87,7 +88,7 @@ export STOLON_CTL_STORE_BACKEND=etcdv3
 ### Check Cluster Status
 
 ```bash
-[root@gurus-pgsdb-server1 sysconfig]#/usr/local/bin/stolonctl status
+[root@gurus-pgsdb-server1 sysconfig]#/usr/bin/stolonctl status
 ```
 
 === Active Sentinels ===
@@ -134,7 +135,7 @@ export STOLONCTL_STORE_BACKEND=etcdv3
 
 # Request cluster spec
 
-[root@gurus-pgsdb-server1 sysconfig]# /usr/local/bin/stolonctl spec
+[root@gurus-pgsdb-server1 sysconfig]# /usr/bin/stolonctl spec
 
 Outcome:
 
@@ -216,7 +217,7 @@ export STOLONCTL_STORE_BACKEND=etcdv3
 
 # adjust cluster spec
 
-/usr/local/bin/stolonctl update -f /data/postgres/data/stolon\_custom\_config.yml --patch
+/usr/bin/stolonctl update -f /data/postgres/data/stolon\_custom\_config.yml --patch
 
 The command should give no output (if it works correctly).
 
@@ -236,7 +237,7 @@ export STOLONCTL_STORE_BACKEND=etcdv3
 
 
 # dumping
-/usr/local/bin/stolonctl spec > /tmp/stolon_custom_config.yml
+/usr/bin/stolonctl spec > /tmp/stolon_custom_config.yml
 
 # adjust
 edit /tmp/stolon_custom_config.yml
@@ -246,7 +247,7 @@ edit /tmp/stolon_custom_config.yml
 cat /tmp/stolon\_custom\_config.yml \| python -m json.tool
 
 #read cluster specification
-/usr/local/bin/stolonctl update -f /data/postgres/data/stolon_custom_config.yml
+/usr/bin/stolonctl update -f /data/postgres/data/stolon_custom_config.yml
 ```
 
 ## Help
@@ -258,7 +259,7 @@ stolonctl -h
 Or use the `--help` option:
 stolonctl --help
 
-[root@gurus-pgsdb-server1 sysconfig]# /usr/local/bin/stolonctl
+[root@gurus-pgsdb-server1 sysconfig]# /usr/bin/stolonctl
 
 stolon command line client
 
@@ -340,7 +341,7 @@ export STOLONCTL_CLUSTER_NAME=stolon-cluster
 export STOLONCTL_STORE_BACKEND=etcdv3
 
 # reinitialize
-/usr/local/bin/stolonctl init
+/usr/bin/stolonctl init
 ```
 
 !!! Note
