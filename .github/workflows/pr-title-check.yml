@@ -1,13 +1,14 @@
 name: "Lint PR"
 
 on:
-  pull_request_target:
+  # pull_request, not pull_request_target: the check only reads the title, and pull_request_target runs end in
+  # startup_failure since 2026-12-07
+  pull_request:
     types: [opened, edited, reopened, synchronize]
   # The title was already checked on the pull request; in the merge queue the check must just pass
   merge_group:
 
-# IMPORTANT: No checkout actions, scripts, or builds should be added to this workflow. Permissions should always be used
-# with extreme caution. https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#pull_request_target
+# No checkout actions, scripts, or builds in this workflow: it only needs to read the pull request title.
 permissions: {}
 
 jobs:
