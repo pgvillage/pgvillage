@@ -151,19 +151,19 @@ Look at the keeper log on the host that restored, fix the cause and run the play
 
 ```bash
 ansible-playbook -i inventories/<env> restore.yml -e restore_cluster=cluster1 -e restore_dir=/data/postgres/data/restore \
-  -e 'restore_target_time="2026-11-14 10:30:00+01:00"' [-e restore_host=<host>]
+  -e 'restore_target_time="2026-11-14 10:30:00+01:00"' [-e restore_host=<host>] [-e restore_port=<port>]
 ```
 
 On `restore_host` (default: the first host of `hacluster`) `restore.sh` fetches the backup into `restore_dir`, sets the
-recovery settings and starts the instance on port `PGPORT + 10000` (e.g. 15433 for cluster1 on 5433), with
-`archive_command = '/bin/true'` (it doesn't archive into the backups of the cluster), its log in `<restore_dir>/log`,
-and no synchronous standbys. The playbook waits until it is promoted. The cluster keeps running.
+recovery settings and starts the instance on `restore_port` (default: the port of the cluster + 13000, e.g. 18433 for
+cluster1 on 5433), with `archive_command = '/bin/true'` (it doesn't archive into the backups of the cluster), its log
+in `<restore_dir>/log`, and no synchronous standbys. The playbook waits until it is promoted. The cluster keeps running.
 
 Copy the data back, e.g. a table:
 
 ```bash
 sudo -iu postgres
-pg_dump -h /tmp -p 15433 -d mydb -t myschema.mytable --data-only | psql service=cluster1-master dbname=mydb
+pg_dump -h /tmp -p 18433 -d mydb -t myschema.mytable --data-only | psql service=cluster1-master dbname=mydb
 ```
 
 or a schema (`-n myschema`), or compare with the running cluster. Stop and remove the instance when done:
