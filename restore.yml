@@ -8,12 +8,13 @@
 #   Without a target it restores up to the end of the WAL archive (latest).
 # Restore next to the running cluster (for inspection; the cluster is not touched):
 #   ansible-playbook -i inventories/<env> restore.yml -e restore_cluster=cluster1 -e restore_dir=/data/restore/cluster1 \
-#     [-e restore_host=<host>] [-e restore_target_...]
+#     [-e restore_host=<host>] [-e restore_port=<port>] [-e restore_target_...]
 #
 # Other variables:
 #   restore_backup_name: restore this backup (a name from list-backups.sh) instead of the one restore.sh chooses
 #   restore_target_timeline: recovery_target_timeline (default: PostgreSQL's default, latest)
 #   restore_backup_after: make a full backup when the restore is done (default true; replace mode)
+#   restore_port: port of the instance restored next to the cluster (default: the port of the cluster + 13000)
 #   restore_timeout: seconds to wait for the restore and the standbys (default 7200)
 #
 # It uses restore.sh of the walg role. Replace mode uses stolon's point in time recovery (stolonctl init with
@@ -27,6 +28,8 @@
   vars:
     _restore_alongside: "{{ restore_dir is defined and restore_dir | length > 0 }}"
     _restore_host: "{{ restore_host | default(ansible_play_hosts[0]) }}"
+    # Not + 10000, 11000, 12000 or 20000: HAProxy and the stolon proxy use those, and can run on the same host
+    _restore_port: "{{ restore_port | default(_restore_pgport.stdout | int + 13000) }}"
     _restore_scripts: "{{ walg_home | default('/opt/wal-g') }}/scripts"
     _restore_stolon_bin: "{{ stolon_bin_path | default('/usr/bin') }}"
     _restore_multi: "{{ stolon_multicluster | default(false) | bool }}"
@@ -110,6 +113,13 @@
     - name: Restore next to the running cluster
       when: _restore_alongside
       block:
+        - name: Read the port of the cluster
+          ansible.builtin.command: awk -F= '$1 == "PGPORT" {print $2}' /etc/default/wal-g-{{ restore_cluster }}
+          register: _restore_pgport
+          changed_when: false
+          failed_when: _restore_pgport.rc != 0 or _restore_pgport.stdout is not match('^[0-9]+$')
+          when: inventory_hostname == _restore_host
+
         - name: Run restore.sh
           ansible.builtin.command:
             argv:
@@ -123,6 +133,7 @@
           environment:
             RESTORE_BACKUP: "{{ _restore_backup }}"
             PGCTLTIMEOUT: "{{ _restore_timeout }}"
+            PGRESTOREPORT: "{{ _restore_port }}"
           changed_when: true
           become: true
           become_user: postgres
@@ -133,7 +144,7 @@
           ansible.builtin.shell:
             cmd: >-
               eval "$(sed '/#/d;s/^/export /' /etc/default/wal-g-{{ restore_cluster }})" &&
-              "$PGBIN/psql" -h /tmp -p "${PGRESTOREPORT:-$((PGPORT + 10000))}" -d postgres -Atc 'SELECT pg_is_in_recovery()'
+              "$PGBIN/psql" -h /tmp -p {{ _restore_port }} -d postgres -Atc 'SELECT pg_is_in_recovery()'
           become: true
           become_user: postgres
           register: _restore_alongside_state
@@ -146,7 +157,7 @@
         - name: Show how to reach the restored instance
           ansible.builtin.debug:
             msg: >-
-              The restored instance runs from {{ restore_dir }} on {{ _restore_host }}, port PGPORT + 10000 (it logs into
+              The restored instance runs from {{ restore_dir }} on {{ _restore_host }}, port {{ _restore_port }} (it logs into
               {{ restore_dir }}/log). Stop and remove it when done: pg_ctl stop -D {{ restore_dir }}; rm -rf {{ restore_dir }}
           when: inventory_hostname == _restore_host
 
