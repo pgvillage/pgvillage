@@ -1,40 +1,81 @@
 ---
+# Temporary: roles and collections from git instead of Ansible Galaxy, because Galaxy is down (2026-12-28). Go back to
+# the names when it's stable again. community.library_inventory_filtering_v1 is a dependency of community.general.
 collections:
-  - name: community.postgresql
-  - name: community.general
-  - name: ansible.posix
+  - name: https://github.com/ansible-collections/community.postgresql.git
+    type: git
+    version: 5.1.5
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: 13.5.2
+  - name: https://github.com/ansible-collections/community.library_inventory_filtering.git
+    type: git
+    version: 1.1.5
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: 2.2.2
 
 roles:
   - name: pgvillage.avchecker
+    src: https://github.com/pgvillage/ansible-role-avchecker.git
+    scm: git
     version: "v0.2.6"
   - name: pgvillage.chainsmith
+    src: https://github.com/pgvillage/ansible-role-chainsmith.git
+    scm: git
     # v0.3.0 and newer make rustfs the owner of the backup certificates (chainsmith_users); tasks/rustfs_user.yml
     # renames the minio user to rustfs first
     version: "v0.3.0"
   - name: pgvillage.etcd
+    src: https://github.com/pgvillage/ansible-role-etcd.git
+    scm: git
     version: "v0.2.3"
   - name: pgvillage.firewall
+    src: https://github.com/pgvillage/ansible-role-firewall.git
+    scm: git
     version: "v0.2.2"
   - name: pgvillage.haproxy
+    src: https://github.com/pgvillage/ansible-role-haproxy.git
+    scm: git
     version: "v0.3.6"
   - name: pgvillage.keepalived
+    src: https://github.com/pgvillage/ansible-role-keepalived.git
+    scm: git
     version: "v0.3.5"
   - name: pgvillage.linux
+    src: https://github.com/pgvillage/ansible-role-linux.git
+    scm: git
     # v0.3.9 and newer create the rustfs user on backup instead of minio (tasks/rustfs_user.yml renames minio first)
     version: "v0.4.0"
   - name: pgvillage.nagios
+    src: https://github.com/pgvillage/ansible-role-nagios.git
+    scm: git
     version: "v0.5.0"
   - name: pgvillage.pgfga
+    src: https://github.com/pgvillage/ansible-role-pgfga.git
+    scm: git
     version: "v0.4.0"
   - name: pgvillage.pgquartz
+    src: https://github.com/pgvillage/ansible-role-pgquartz.git
+    scm: git
     version: "v0.3.4"
   - name: pgvillage.pgroute66
+    src: https://github.com/pgvillage/ansible-role-pgroute66.git
+    scm: git
     version: "v0.3.7"
   - name: pgvillage.pgbouncer
+    src: https://github.com/pgvillage/ansible-role-pgbouncer.git
+    scm: git
     version: "v0.3.5"
   - name: pgvillage.rustfs
+    src: https://github.com/pgvillage/ansible-role-rustfs.git
+    scm: git
     version: "v0.2.0"
   - name: pgvillage.stolon
+    src: https://github.com/pgvillage/ansible-role-stolon.git
+    scm: git
     version: "v0.5.0"
   - name: pgvillage.walg
+    src: https://github.com/pgvillage/ansible-role-walg.git
+    scm: git
     version: "v0.4.1"

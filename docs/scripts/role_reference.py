@@ -58,6 +58,14 @@ class Role:
     version: str
     path: Path | None = None
     repo_url: str | None = None  # e.g. https://github.com/pgvillage/ansible-role-stolon
+    git_url: str | None = None  # `src` in requirements.yml of a role with `scm: git`
+
+    @property
+    def galaxy_spec(self) -> str:
+        """The role as an argument of `ansible-galaxy role install`: from git when requirements.yml says so."""
+        if self.git_url:
+            return f"git+{self.git_url},{self.version},{self.name}"
+        return f"{self.name},{self.version}"
 
     @property
     def short_name(self) -> str:
@@ -79,7 +87,8 @@ def read_requirements() -> list[Role]:
         version = item.get("version")
         if not name or not version:
             raise RoleReferenceError(f"{REQUIREMENTS}: every role needs a name and a pinned version, got {item}")
-        roles.append(Role(name=str(name), version=str(version)))
+        src = str(item["src"]) if item.get("scm") == "git" and item.get("src") else None
+        roles.append(Role(name=str(name), version=str(version), git_url=src))
     return roles
 
 
@@ -103,7 +112,7 @@ def install_roles(roles: list[Role]) -> None:
         )
     for role in missing:
         with tempfile.TemporaryDirectory(prefix="role-reference-") as tmp:
-            cmd = [galaxy, "role", "install", "--force", "--no-deps", "-p", tmp, f"{role.name},{role.version}"]
+            cmd = [galaxy, "role", "install", "--force", "--no-deps", "-p", tmp, role.galaxy_spec]
             result = subprocess.run(cmd, check=False, capture_output=True, text=True)
             installed = Path(tmp) / role.name
             if result.returncode != 0 or not (installed / "defaults").is_dir():
@@ -115,6 +124,8 @@ def install_roles(roles: list[Role]) -> None:
             # "- downloading role from https://github.com/<owner>/<repo>/archive/<version>.tar.gz"
             match = re.search(r"downloading role from (https://github\.com/[^/\s]+/[^/\s]+)/archive/", result.stdout)
             repo_url = match.group(1) if match else None
+            if role.git_url and role.git_url.startswith("https://github.com/"):
+                repo_url = role.git_url.removesuffix(".git")
             if role.path.exists():
                 shutil.rmtree(role.path)
             role.path.parent.mkdir(parents=True, exist_ok=True)
